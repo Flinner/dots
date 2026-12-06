@@ -138,3 +138,34 @@
   margin-right: 1rem;
   border-radius: 1rem;
 }
+
+/* quick-status pill: floats on its own, one colour per icon */
+#quick {
+  background-color: @surface0;
+  border-radius: 1rem;
+  margin: 5px 0.75rem 5px 0;
+  padding: 0 0.4rem;
+  border: 1px solid @surface1;
+}
+#language,
+#pulseaudio.mic,
+#idle_inhibitor,
+#custom-notification {
+  background: transparent;
+  padding: 0.5rem 0.55rem;
+  margin: 0;
+}
+#language { color: @blue; font-weight: bold; }
+#pulseaudio.mic { color: @green; }
+#pulseaudio.mic.source-muted { color: @red; }
+#idle_inhibitor { color: @overlay0; }
+#idle_inhibitor.activated { color: @yellow; }
+#custom-notification { color: @subtext0; }
+#custom-notification.notification,
+#custom-notification.inhibited-notification { color: @mauve; }
+#custom-notification.dnd-none,
+#custom-notification.dnd-notification { color: @overlay0; }
+#language:hover, #pulseaudio.mic:hover, #idle_inhibitor:hover, #custom-notification:hover {
+  background: @surface1;
+  border-radius: 0.8rem;
+}

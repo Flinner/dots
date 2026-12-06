@@ -1,0 +1,184 @@
+/* swaync — Catppuccin Mocha, mauve accent, rainbow edge (matches the Hyprland border) */
+@import url("file:///etc/xdg/swaync/style.css");
+
+@define-color base     #1e1e2e;
+@define-color mantle   #181825;
+@define-color crust    #11111b;
+@define-color surface0 #313244;
+@define-color surface1 #45475a;
+@define-color surface2 #585b70;
+@define-color overlay0 #6c7086;
+@define-color subtext0 #a6adc8;
+@define-color text     #cdd6f4;
+@define-color mauve    #cba6f7;
+@define-color blue     #89b4fa;
+@define-color sapphire #74c7ec;
+@define-color teal     #94e2d5;
+@define-color green    #a6e3a1;
+@define-color yellow   #f9e2af;
+@define-color peach    #fab387;
+@define-color red      #f38ba8;
+@define-color pink     #f5c2e7;
+
+:root {
+  --cc-bg: rgba(17, 17, 27, 0.88);
+  --noti-border-color: #45475a;
+  --noti-bg: 30, 30, 46;
+  --noti-bg-alpha: 0.95;
+  --noti-bg-darker: #181825;
+  --noti-bg-hover: #313244;
+  --noti-bg-focus: rgba(69, 71, 90, 0.6);
+  --noti-close-bg: #313244;
+  --noti-close-bg-hover: #f38ba8;
+  --text-color: #cdd6f4;
+  --text-color-disabled: #6c7086;
+  --bg-selected: #cba6f7;
+  --border-radius: 16px;
+  --font-size-body: 13px;
+  --font-size-summary: 14px;
+  --notification-icon-size: 48px;
+}
+
+* { font-family: "FiraCode Nerd Font"; }
+
+/* ---------- popups and cards ---------- */
+.notification-row { outline: none; }
+.notification-row .notification-background { padding: 6px 10px; }
+
+.notification-row .notification-background .notification {
+  border-radius: 16px;
+  border: 1px solid @surface1;
+  background: alpha(@base, 0.95);
+  box-shadow: inset 3px 0 0 @mauve, 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: background 150ms ease, box-shadow 150ms ease;
+}
+.notification-row .notification-background .notification.low      { box-shadow: inset 3px 0 0 @overlay0, 0 8px 24px rgba(0, 0, 0, 0.45); }
+.notification-row .notification-background .notification.normal   { box-shadow: inset 3px 0 0 @mauve,    0 8px 24px rgba(0, 0, 0, 0.45); }
+.notification-row .notification-background .notification.critical {
+  border-color: @red;
+  box-shadow: inset 3px 0 0 @red, 0 0 18px alpha(@red, 0.35), 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.notification-row .notification-background .notification .notification-default-action:hover { background: alpha(@surface0, 0.6); }
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
+  color: @text; font-weight: 800;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body { color: @subtext0; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time { color: @overlay0; font-size: 11px; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .image { border-radius: 12px; }
+.notification-row .notification-background .notification .notification-default-action .notification-content progressbar progress {
+  background: linear-gradient(90deg, @mauve, @blue); border-radius: 6px;
+}
+
+.notification-row .notification-background .notification .notification-action > button {
+  border-radius: 10px; background: @surface0; color: @text; border: none;
+}
+.notification-row .notification-background .notification .notification-action > button:hover { background: @mauve; color: @crust; }
+
+.close-button { border-radius: 99px; background: @surface0; color: @subtext0; }
+.close-button:hover { background: @red; color: @crust; }
+
+/* ---------- control centre ---------- */
+.control-center {
+  border-radius: 20px;
+  border: 1px solid @surface1;
+  background:
+    linear-gradient(90deg, #f38ba8, #fab387, #f9e2af, #a6e3a1, #74c7ec, #cba6f7) top / 100% 3px no-repeat,
+    alpha(@crust, 0.9);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  padding: 8px 4px;
+}
+.control-center .control-center-list { background: transparent; }
+.control-center .control-center-list-placeholder { color: @overlay0; }
+
+.widget { margin: 6px 12px; }
+
+.widget-title > label { font-size: 18px; font-weight: 800; color: @mauve; }
+.widget-title > button {
+  border-radius: 99px; padding: 4px 14px; border: none;
+  background: @surface0; color: @text;
+}
+.widget-title > button:hover { background: @red; color: @crust; }
+
+.widget-buttons-grid { background: alpha(@base, 0.7); border-radius: 16px; padding: 8px; }
+.widget-buttons-grid flowboxchild > button {
+  min-height: 46px; border-radius: 14px; border: none;
+  background: @surface0; color: @text; font-size: 20px;
+  transition: background 150ms ease, color 150ms ease;
+}
+.widget-buttons-grid flowboxchild > button:hover { background: @surface1; color: @mauve; }
+.widget-buttons-grid flowboxchild > button.toggle:checked,
+.widget-buttons-grid flowboxchild > button.active {
+  background: linear-gradient(135deg, @mauve, @blue); color: @crust;
+}
+
+.widget-mpris .widget-mpris-player {
+  border-radius: 16px; border: 1px solid @surface1;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+.widget-mpris .widget-mpris-player .mpris-overlay { background: alpha(@crust, 0.55); }
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-title { font-weight: 800; color: @text; }
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-subtitle { color: @subtext0; }
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-album-art { border-radius: 12px; }
+.widget-mpris .widget-mpris-player .mpris-overlay > box > button:hover { background: alpha(@mauve, 0.3); }
+
+.widget-volume { background: alpha(@base, 0.7); border-radius: 16px; padding: 8px 14px; }
+.widget-volume > box > label { color: @teal; font-size: 18px; }
+.widget-volume scale trough { min-height: 8px; border-radius: 99px; background: @surface0; }
+.widget-volume scale highlight { border-radius: 99px; background: linear-gradient(90deg, @teal, @mauve); }
+.widget-volume scale slider { min-width: 16px; min-height: 16px; border-radius: 99px; background: @text; box-shadow: none; }
+
+.widget-dnd { background: alpha(@base, 0.7); border-radius: 16px; padding: 8px 14px; }
+.widget-dnd > label { color: @text; font-weight: 600; }
+.widget-dnd switch { border-radius: 99px; background: @surface1; border: none; }
+.widget-dnd switch:checked { background: @mauve; }
+.widget-dnd switch slider { border-radius: 99px; background: @text; }
+
+.notification-group .notification-group-headers .notification-group-header { color: @mauve; font-weight: 700; }
+
+/* prayer times and weather (labels kept current by ~/bin/swaync-info) */
+.widget-label {
+  background: alpha(@base, 0.7);
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+.widget-label > label { color: @text; font-size: 13px; line-height: 1.5; }
+.widget-label:first-child > label { color: @green; }
+
+/* calendar */
+.widget-calendar {
+  background: alpha(@base, 0.7);
+  border-radius: 16px;
+  padding: 8px;
+}
+.widget-calendar .calendar-container .day-label { color: @mauve; font-weight: 800; font-size: 16px; }
+.widget-calendar .calendar-container .date-label { color: @subtext0; }
+.widget-calendar .calendar-container calendar { background: transparent; border: none; color: @text; }
+.widget-calendar .calendar-container calendar > header { color: @blue; font-weight: 700; }
+.widget-calendar .calendar-container calendar > grid > label.day-name { color: @overlay0; }
+.widget-calendar .calendar-container calendar > grid > label.today {
+  background: @mauve; color: @crust; border-radius: 99px; font-weight: 800;
+}
+.widget-calendar .calendar-container calendar > grid > label.other-month { color: @surface2; }
+
+/* keyboard focus: always show where you are (↑↓ notifications, Tab buttons and sliders) */
+.notification-row:focus .notification-background .notification,
+.notification-row:focus-within .notification-background .notification {
+  border: 1px solid @mauve;
+  box-shadow: inset 3px 0 0 @mauve, 0 0 0 2px alpha(@mauve, 0.35), 0 8px 24px rgba(0, 0, 0, 0.45);
+  background: alpha(@surface0, 0.9);
+}
+.notification-group:focus-within .notification-group-headers .notification-group-header { color: @pink; }
+.widget-buttons-grid flowboxchild > button:focus-visible,
+.widget-title > button:focus-visible,
+.widget-mpris button:focus-visible,
+.notification-action > button:focus-visible,
+.close-button:focus-visible {
+  outline: 2px solid @mauve;
+  outline-offset: 2px;
+}
+.widget-volume scale:focus-visible trough,
+.widget-dnd switch:focus-visible {
+  outline: 2px solid @mauve;
+  outline-offset: 3px;
+}

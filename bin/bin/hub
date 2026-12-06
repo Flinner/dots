@@ -1,0 +1,5 @@
+#!/bin/sh
+# hub: the dashboard column (date, prayer times, weather) beside the swaync panel.
+# It shows and hides itself with the panel; start it once (at login).
+pkill -f '^python3 .*hub-gtk.py' 2>/dev/null
+LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so exec python3 "$(dirname "$(readlink -f "$0")")/hub-gtk.py" "$@"

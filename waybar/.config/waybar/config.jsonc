@@ -7,7 +7,7 @@
     "modules-left": ["hyprland/workspaces"],
     "modules-center": ["custom/org-clock", "custom/daysleft", "pulseaudio","custom/prayers", "network", "cpu", "memory", "clock", "upower#headset", "custom/music"],
     // "modules-right": ["pulseaudio", "cpu", "backlight", "battery", "clock", "tray", "custom/lock", "custom/power"],
-    "modules-right": ["tray", "custom/lock", "custom/power"],
+    "modules-right": ["group/quick", "tray", "custom/lock", "custom/power"],
     "hyprland/workspaces": {
          "disable-scroll": true,
          "sort-by-name": true,
@@ -109,6 +109,51 @@
             "default": ["", "", " "]
         },
         "on-click": "pavucontrol"
+    },
+    "group/quick": {                  // one floating pill: layout, mic, keep-awake, notifications
+        "orientation": "horizontal",
+        "modules": ["hyprland/language", "pulseaudio#mic", "idle_inhibitor", "custom/notification"]
+    },
+    "hyprland/language": {
+        "format": "󰌌 {short}",
+        "format-en": "󰌌 EN",
+        "format-ar": "󰌌 ع",
+        "on-click": "hyprctl switchxkblayout all next",
+        "tooltip": false
+    },
+    "pulseaudio#mic": {
+        "format": "{format_source}",
+        "format-source": "󰍬",
+        "format-source-muted": "󰍭",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle && ~/bin/mode-osd mic",
+        "on-click-right": "pavucontrol -t 4",
+        "tooltip-format": "mic: {source_volume}%"
+    },
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": { "activated": "󰅶", "deactivated": "󰾪" },
+        "tooltip-format-activated": "keeping awake",
+        "tooltip-format-deactivated": "screen may sleep"
+    },
+    "custom/notification": {          // swaync: unread count; click = panel, right-click = do not disturb
+        "tooltip": false,
+        "format": "{icon}{text}",
+        "format-icons": {
+            "notification": "󰂚 ",
+            "none": "󰂜",
+            "dnd-notification": "󰂛 ",
+            "dnd-none": "󰂛",
+            "inhibited-notification": "󰂚 ",
+            "inhibited-none": "󰂜",
+            "dnd-inhibited-notification": "󰂛 ",
+            "dnd-inhibited-none": "󰂛"
+        },
+        "return-type": "json",
+        "exec-if": "which swaync-client",
+        "exec": "swaync-client -swb",
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "escape": true
     },
     "custom/lock": {
         "tooltip": false,

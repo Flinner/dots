@@ -50,6 +50,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("swayidle -w")
     hl.exec_cmd("~/bin/mode-osd --start")   -- warm the mode popup service
+    hl.exec_cmd("~/bin/hub")                 -- dashboard beside the notification panel
 end)
 
 
@@ -228,7 +229,6 @@ local function cycle_and_raise()
     hl.dispatch(hl.dsp.window.cycle_next())
     hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
 end
-hl.bind(key(mainMod, "grave"), cycle_and_raise)
 hl.bind(key(mainMod, "W"),     cycle_and_raise)
 
 hl.bind(key(mainMod, "S"),         hl.dsp.window.float({ action = "toggle" }))
@@ -309,16 +309,16 @@ hl.bind(key(mainMod, "mouse:272"), hl.dsp.window.drag(),   { mouse = true })
 hl.bind(key(mainMod, "mouse:273"), hl.dsp.window.resize(), { mouse = true })
 
 -- Media keys
-hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+"),      { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"),      { locked = true, repeating = true })
-hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl s 10%+"),                           { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl s 10%-"),                           { locked = true, repeating = true })
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ && ~/bin/mode-osd volume"),      { locked = true, repeating = true, submap_universal = true })
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%- && ~/bin/mode-osd volume"),      { locked = true, repeating = true, submap_universal = true })
+hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && ~/bin/mode-osd volume"),     { locked = true, repeating = true, submap_universal = true })
+hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle && ~/bin/mode-osd mic"),   { locked = true, repeating = true, submap_universal = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl s 10%+ && ~/bin/mode-osd brightness"),                           { locked = true, repeating = true, submap_universal = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl s 10%- && ~/bin/mode-osd brightness"),                           { locked = true, repeating = true, submap_universal = true })
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next && ~/bin/mode-osd media"),       { locked = true, submap_universal = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause && ~/bin/mode-osd media"), { locked = true, submap_universal = true })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause && ~/bin/mode-osd media"), { locked = true, submap_universal = true })
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous && ~/bin/mode-osd media"),   { locked = true, submap_universal = true })
 
 -- Mouse zoom (magnifier around the cursor)
 local function zoom(by)
@@ -351,17 +351,17 @@ hl.bind(key(mainMod, "CTRL + I"), hl.dsp.exec_cmd("ydotool click 0xC2"))   -- mi
 hl.bind(key(mainMod, "CTRL + O"), hl.dsp.exec_cmd("ydotool click 0xC1"))   -- right click
 
 -- Dashboard agent
-hl.bind(key(secMod, "up"),    dashboard("scroll_up"))
-hl.bind(key(secMod, "down"),  dashboard("scroll_down"))
-hl.bind(key(secMod, "left"),  dashboard("previous"))
-hl.bind(key(secMod, "right"), dashboard("next"))
-hl.bind(key(secMod, "HOME"),  dashboard("lock_screen"))
+hl.bind(key(secMod, "up"),    dashboard("scroll_up"), { submap_universal = true })
+hl.bind(key(secMod, "down"),  dashboard("scroll_down"), { submap_universal = true })
+hl.bind(key(secMod, "left"),  dashboard("previous"), { submap_universal = true })
+hl.bind(key(secMod, "right"), dashboard("next"), { submap_universal = true })
+hl.bind(key(secMod, "HOME"),  dashboard("lock_screen"), { submap_universal = true })
 -- alt+space is the tuios leader:
 -- hl.bind(key(secMod, "SPACE"), dashboard("clear_notifications"))
 
--- Notifications (dunst)
-hl.bind(key(secMod, "grave"),         hl.dsp.exec_cmd("dunstctl close-all"))
-hl.bind(key(secMod, "SHIFT + grave"), hl.dsp.exec_cmd("dunstctl history-pop"))
+-- Notifications (swaync): super+grave dismisses popups, super+shift+grave opens the panel (both also in the tuios submap)
+hl.bind(key(mainMod, "grave"),        hl.dsp.exec_cmd("swaync-client --hide-all"), { submap_universal = true })
+hl.bind(key(mainMod, "SHIFT + grave"), hl.dsp.exec_cmd("swaync-client -t"), { submap_universal = true })
 
 
 --------------------------------
