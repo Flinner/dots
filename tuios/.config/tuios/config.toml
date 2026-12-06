@@ -134,6 +134,8 @@ per_session = false
 width = 35
 
 [appearance]
+preferred_shell = "/usr/bin/zsh"   # new panes run zsh (login shell is still bash)
+zoom_max_width = 180   # alt+m zooms a pane to at most 180 columns, centered (0 = full width)
 frame_panels = false
 pane_overlays = false
 shared_borders = false
@@ -147,6 +149,11 @@ enabled = false
 # ----------------------------------------------------------------------------
 # Hyprland-style keys for tuios: hyprland.conf uses super, tuios uses alt.
 # ----------------------------------------------------------------------------
+[scratch]
+# centred terminal for a wide monitor (alt+d shows/hides it)
+width = "180"
+height = "95%"
+
 [keybindings]
 leader_key = "alt+space"   # was ctrl+b
 
@@ -167,6 +174,7 @@ toggle_zoom          = ["alt+m"]          # super+M monocle
 snap_fullscreen      = ["alt+f"]          # super+F
 toggle_tiling        = ["alt+t"]          # super+T
 next_window          = ["alt+w"]          # super+W cyclenext
+toggle_scratch       = ["alt+d"]          # super+D special workspace: centred terminal
 last_pane            = ["alt+tab"]        # super+Tab previous
 next_workspace       = ["alt+i"]          # super+I  workspace m+1 (skips empty ones)
 prev_workspace       = ["alt+u"]          # super+U  workspace m-1
