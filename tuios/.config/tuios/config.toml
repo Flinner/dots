@@ -1,0 +1,213 @@
+# TUIOS Configuration File
+# This file allows you to customize appearance and keybindings
+#
+# Configuration location: /home/lambda/.config/tuios/config.toml
+# Documentation: https://github.com/Gaurav-Gosain/tuios
+# For keybindings documentation, run: tuios keybinds list
+#
+# tuios watches this file. A save takes effect at once, with no restart.
+# tuios does not apply a file that has an error. It keeps the settings that
+# are in use and shows the error on screen.
+
+# ============================================================================
+# APPEARANCE SETTINGS
+# ============================================================================
+# Many of these can be changed live from the in-app settings page
+# (open it with the leader key followed by ',').
+#
+# border_style: rounded, normal, thick, double, hidden, block, ascii,
+#               outer-half-block, inner-half-block
+# dockbar_position: bottom, top, hidden
+# window_title_position: bottom, top, hidden
+# window_button_style: pill, dots (macOS traffic lights)
+# window_button_position: right, left. Independent of the style; dots and
+#               left is the shipped pair, the macOS arrangement
+# theme: color theme name (e.g. dracula, nord); empty for terminal colors
+# click_to_type: single (a click on a pane starts typing in it), double
+#               (two clicks do), off (a click only focuses)
+# auto_enter_terminal_on_focus: off (Tab keeps cycling windows),
+#               targeted (numbered select and arrows start typing),
+#               all (every covered focus command, including Tab)
+# [appearance.scrollbar]: style = thin, track; thumb/track = a one-cell glyph
+#               (track also takes "none"); tint = border, muted, #RRGGBB
+# background: off (your terminal shows through), theme (the theme's
+#               background), or #RRGGBB, for every surface at once
+# pane_background, desktop_background, window_chrome_background,
+#               dock_background, [appearance.sidebar] background: the same
+#               values for one surface; empty follows background, and a
+#               colour a program or the chrome chose always wins
+# ============================================================================
+
+# ============================================================================
+# KEYBINDINGS
+# ============================================================================
+# Set an action to [] to unbind it and hand the key back to the shell.
+# An empty list and a missing line are not the same thing. A line this file
+# does not have gets its default back the next time tuios starts; an action
+# set to [] stays empty.
+#
+# You do not have to edit this by hand. In tuios, open the keybind manager
+# (leader then k, or the command palette) and press ctrl+d on a binding to
+# remove it, or ctrl+x to take its key off every action. From a shell:
+#
+#   tuios keybinds unbind close_window w   # one key off one action
+#   tuios keybinds free alt+left           # off every action
+#
+# `tuios keybinds doctor` says which binding in each scope is live, what
+# clashes with what, and which keys never reach the program in the pane.
+#
+# [keybindings.global] acts in window mode and terminal mode alike. It binds
+# ctrl+p to the command palette and alt+space to the launcher, which costs
+# you fish's history-back and readline's set-mark. To move or drop either:
+#
+#   [keybindings.global]
+#   command_palette = ["ctrl+shift+p"]
+#   launcher = []
+#
+# [keybindings.terminal_mode] binds alt+arrows to move focus between panes.
+# In readline, fish and zsh, alt+left and alt+right move the cursor a word
+# at a time. If you want those back:
+#
+#   [keybindings.terminal_mode]
+#   terminal_focus_left = []
+#   terminal_focus_right = []
+#
+# alt+up and alt+down are unclaimed by the common shells, so they are the
+# safer pair to keep.
+#
+# shift+pgup and shift+pgdown scroll one page. middle pastes from the host
+# clipboard. Write ctrl+middle to add a modifier.
+#
+# hold_window_mode binds a key that puts tuios in window-management mode for
+# as long as it is physically held, and hands the previous mode back when it
+# is let go. In window-management mode the key does nothing and stays a
+# plain modifier, so alt chords there keep their own bindings:
+#
+#   [keybindings.mode_control]
+#   hold_window_mode = ["leftalt"]
+#
+# It needs a terminal that speaks the Kitty keyboard protocol (Ghostty, kitty,
+# WezTerm, foot, Alacritty; not Terminal.app), because nothing else reports
+# that a key was released. Naming a modifier key (leftalt, rightalt, leftctrl,
+# leftsuper) asks the terminal for one more thing on top: every keystroke in
+# the session then arrives as an escape code. Any ordinary key (f13 to f63,
+# scrolllock, a spare letter) avoids that. Unbound by default.
+# ============================================================================
+
+# ============================================================================
+# DOCK COMPONENTS
+# ============================================================================
+# The dock is three ordered lists of component names. Leave [dock] out
+# entirely and the bar draws what it always drew; write the lists to
+# reorder it, and omit a name to drop that segment.
+#
+#   [dock]
+#   left   = ["mode", "workspaces", "trail", "tape"]
+#   center = ["windows"]
+#   right  = ["notifications", "copy-help", "cpu", "ram", "clock", "session-controls"]
+#
+# A cell of your own is a command whose first line of stdout is the text:
+#
+#   [dock.custom.branch]
+#   command = "git branch --show-current"
+#   refresh = "event:after-focus-change"   # or once, push, or "30s"
+#
+# and then "custom/branch" in one of the lists above. A component that
+# fails is hidden rather than left showing a stale value;
+# `tuios list-dock-components` says which and why.
+# ============================================================================
+
+[startup]
+tiled = true
+daemon = true
+
+[appearance.sidebar]
+width = 29
+sections = "agents:30,files:40,sessions,terminals"   # top-to-bottom order, % share of rail height
+header_style = "rule"   # auto | plain | rule | pill | icon
+density = "roomy"       # blank row before each section
+header_case = "uppercase"
+position = "right"
+per_session = false
+
+[appearance.sidebar.right]
+width = 25
+
+[appearance]
+frame_panels = false
+pane_overlays = false
+shared_borders = false
+scroll_column_width = 57
+
+[spotlight]
+enabled = false
+
+
+
+# ----------------------------------------------------------------------------
+# Hyprland-style keys for tuios: hyprland.conf uses super, tuios uses alt.
+# ----------------------------------------------------------------------------
+[keybindings]
+leader_key = "alt+space"   # was ctrl+b
+
+[keybindings.global]
+# Same layout as hyprland.conf, with alt in place of super
+launcher             = ["alt+r"]          # super+R rofi
+new_window           = ["alt+enter"]      # super+Return
+close_window         = ["alt+shift+q"]    # super+shift+Q
+terminal_focus_left  = ["alt+h"]          # super+H/J/K/L
+focus_down           = ["alt+j"]
+focus_up             = ["alt+k"]
+terminal_focus_right = ["alt+l"]
+swap_left            = ["alt+shift+h"]    # super+shift+H/J/K/L
+swap_down            = ["alt+shift+j"]
+swap_up              = ["alt+shift+k"]
+swap_right           = ["alt+shift+l"]
+toggle_zoom          = ["alt+m"]          # super+M monocle
+snap_fullscreen      = ["alt+f"]          # super+F
+toggle_tiling        = ["alt+t"]          # super+T
+next_window          = ["alt+w"]          # super+W cyclenext
+last_pane            = ["alt+tab"]        # super+Tab previous
+next_workspace       = ["alt+i"]          # super+I  workspace m+1 (skips empty ones)
+prev_workspace       = ["alt+u"]          # super+U  workspace m-1
+switch_workspace_1   = ["alt+1"]          # super+1
+switch_workspace_2   = ["alt+2"]
+switch_workspace_3   = ["alt+3"]
+switch_workspace_4   = ["alt+4"]
+switch_workspace_5   = ["alt+5"]
+switch_workspace_6   = ["alt+6"]
+switch_workspace_7   = ["alt+7"]
+switch_workspace_8   = ["alt+8"]
+switch_workspace_9   = ["alt+9"]
+send_to_workspace_1  = ["alt+shift+1"]    # super+shift+1 (silent)
+send_to_workspace_2  = ["alt+shift+2"]
+send_to_workspace_3  = ["alt+shift+3"]
+send_to_workspace_4  = ["alt+shift+4"]
+send_to_workspace_5  = ["alt+shift+5"]
+send_to_workspace_6  = ["alt+shift+6"]
+send_to_workspace_7  = ["alt+shift+7"]
+send_to_workspace_8  = ["alt+shift+8"]
+send_to_workspace_9  = ["alt+shift+9"]
+
+[keybindings.window_management]
+# freed for the mapping above
+preselect_left = []
+preselect_down = []
+preselect_up = []
+preselect_right = []
+next_agent = ["alt+]"]
+prev_agent = ["alt+["]
+move_and_follow_1 = []
+move_and_follow_2 = []
+move_and_follow_3 = []
+move_and_follow_4 = []
+move_and_follow_5 = []
+move_and_follow_6 = []
+move_and_follow_7 = []
+move_and_follow_8 = []
+move_and_follow_9 = []
+
+[keybindings.terminal_mode]
+# alt+n / alt+p go back to the shell and Emacs
+terminal_next_window = []
+terminal_prev_window = []
