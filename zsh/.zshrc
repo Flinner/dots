@@ -41,7 +41,7 @@ if [[ "${TERM}" == "dumb" ]]; then
 fi
 
 # Get a random preset
-fastfetch --config $(printf "%s\n" examples/{6,7,9,13,17,20,21,22} | shuf -n 1)
+fastfetch --config $(printf "%s\n" examples/{9,13,17,20,21,22} | shuf -n 1)
 
 ###########
 # PLUGINS #
@@ -85,6 +85,7 @@ zi light yaml/yamlscript
 
 # This one to be ran just once, in interactive session
 #
+mkdir -p "$ZDOTDIR"  # compinit keeps its cache here; without the dir it rebuilds every start
 autoload -Uz compinit 
 
 compinit
@@ -241,7 +242,7 @@ alias ....='cd ../../'
 alias doas='sudo '
 alias sudo='sudo '
 
-alias fm='ranger'
+alias fm='yazi'
 alias fm.='. ranger'
 alias books="fm ~/Documents/Books"
 
@@ -267,6 +268,8 @@ alias ytfzfd='YTFZF_PLAYER="youtube-dl --embed-subs --write-sub --sub-lang en" y
 
 alias cargo-doc-server="python -m http.server -d target/doc/ -b 127.0.0.1"
 alias startx="exec startx"
+
+alias ghmd="gh markdown-preview"
 
 #===============================================================================================
 
