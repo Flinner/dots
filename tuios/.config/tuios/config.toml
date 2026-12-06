@@ -122,8 +122,8 @@ tiled = true
 daemon = true
 
 [appearance.sidebar]
-width = 29
-sections = "agents:30,files:40,sessions,terminals"   # top-to-bottom order, % share of rail height
+width = 35
+sections = "agents:30,sessions:15,terminals:15,files,spacer:1"   # files fills the rest; the 1% spacer stops the rail pinning files to the bottom
 header_style = "rule"   # auto | plain | rule | pill | icon
 density = "roomy"       # blank row before each section
 header_case = "uppercase"
@@ -131,7 +131,7 @@ position = "right"
 per_session = false
 
 [appearance.sidebar.right]
-width = 25
+width = 35
 
 [appearance]
 frame_panels = false
