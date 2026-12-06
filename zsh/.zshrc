@@ -330,7 +330,7 @@ else
   export EDITOR='vim' # neovim unusuable rn due to python3 provider missing :(
 fi
 
-export TERMINAL="alacritty"
+export TERMINAL="kitty"
 export TERM=xterm-256color
 
 # man colors
