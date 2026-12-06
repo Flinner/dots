@@ -1,0 +1,35 @@
+#!/bin/sh
+# mode-osd MODE: a centred "switch flipped" popup when the keyboard mode changes
+# (Hyprland submaps). Drawn by mode-osd-gtk.py, a small service started on first use
+# (and at login, so the first popup is instant too); dunst is the fallback.
+#   mode-osd --start   start the service only
+mode=${1:-hyprland}
+sock=${XDG_RUNTIME_DIR:-/tmp}/mode-osd.sock
+lib=/usr/lib/libgtk4-layer-shell.so
+here=$(dirname "$(readlink -f "$0")")
+
+send() { printf %s "$mode" | ncat -U --send-only "$sock" 2>/dev/null; }
+
+start() {
+    [ -e "$lib" ] && [ -n "$WAYLAND_DISPLAY" ] || return 1
+    LD_PRELOAD=$lib setsid -f python3 "$here/mode-osd-gtk.py" >/dev/null 2>&1 </dev/null
+    i=0
+    while [ $i -lt 30 ] && [ ! -S "$sock" ]; do sleep 0.05; i=$((i + 1)); done
+    [ -S "$sock" ]
+}
+
+if [ "$mode" = --start ]; then
+    [ -S "$sock" ] && ncat -U --send-only "$sock" </dev/null 2>/dev/null || start
+    exit
+fi
+send && exit
+start && send && exit
+
+case $mode in
+    hyprland|reset|"") icon="󰨙" text="HYPRLAND" color="#89b4fa" ;;
+    tuios)             icon="󰔡" text="TUIOS"    color="#cba6f7" ;;
+    *)                 icon="󰔡" text=$(printf %s "$mode" | tr a-z A-Z) color="#f9e2af" ;;
+esac
+exec notify-send -a mode-osd -u low -t 600 \
+    -h string:x-dunst-stack-tag:mode-osd -h "string:frcolor:$color" -h "string:fgcolor:$color" \
+    "$icon  $text" ""
