@@ -135,7 +135,8 @@ width = 35
 
 [appearance]
 preferred_shell = "/usr/bin/zsh"   # new panes run zsh (login shell is still bash)
-zoom_max_width = 180   # alt+m zooms a pane to at most 180 columns, centered (0 = full width)
+zoom_size = 100        # needed: below 100 tuios uses its layout zoom, which ignores zoom_max_width
+zoom_max_width = 180   # alt+m zooms a pane to at most 180 columns, centred (0 = full width)
 frame_panels = false
 pane_overlays = false
 shared_borders = false
@@ -171,7 +172,7 @@ swap_down            = ["alt+shift+j"]
 swap_up              = ["alt+shift+k"]
 swap_right           = ["alt+shift+l"]
 toggle_zoom          = ["alt+m"]          # super+M monocle
-snap_fullscreen      = ["alt+f"]          # super+F
+snap_fullscreen      = []   # alt+f left to the shell (forward-word); was ["alt+f"]          # super+F
 toggle_tiling        = ["alt+t"]          # super+T
 next_window          = ["alt+w"]          # super+W cyclenext
 toggle_scratch       = ["alt+d"]          # super+D special workspace: centred terminal
