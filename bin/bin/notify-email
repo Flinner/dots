@@ -13,6 +13,7 @@ import argparse
 import contextlib
 import hashlib
 import json
+import mimetypes
 import os
 import re
 import shutil
@@ -227,16 +228,18 @@ def resolve_thread(explicit: str | None) -> tuple[str, str | None, str]:
     if named:
         return f"named:{named}", None, "explicit"
 
+    # Session ids come first: they survive a restart or --resume, whereas a
+    # process key changes with the new PID and would open a fresh thread.
+    for harness, variable in ENV_SESSION_KEYS:
+        value = os.getenv(variable, "").strip()
+        if value:
+            return f"{harness}:{value}", harness, f"${variable}"
+
     agents = agent_names()
     if not in_pid_namespace(agents):
         found = ancestry_key(agents)
         if found:
             return found[0], found[1], "ancestry"
-
-    for harness, variable in ENV_SESSION_KEYS:
-        value = os.getenv(variable, "").strip()
-        if value:
-            return f"{harness}:{value}", harness, f"${variable}"
 
     root = git_root() or os.getcwd()
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -400,6 +403,7 @@ def build_message(
     message_id: str,
     in_reply_to: str | None,
     references: list[str],
+    attachments: list[Path] | None = None,
 ) -> EmailMessage:
     for name, value in (
         ("subject", subject), ("sender", sender), ("recipient", recipient)
@@ -422,7 +426,35 @@ def build_message(
         message.add_alternative(
             html_document(render_markdown(body)), subtype="html", charset="utf-8"
         )
+    for path in attachments or ():
+        maintype, subtype = attachment_type(path)
+        message.add_attachment(
+            path.read_bytes(), maintype=maintype, subtype=subtype,
+            filename=path.name,
+        )
     return message
+
+
+def attachment_type(path: Path) -> tuple[str, str]:
+    """Guess a MIME type for an attachment, defaulting to opaque bytes."""
+    guessed, _ = mimetypes.guess_type(path.name)
+    if not guessed or "/" not in guessed:
+        return "application", "octet-stream"
+    maintype, _, subtype = guessed.partition("/")
+    return maintype, subtype
+
+
+def resolve_attachments(paths: list[str]) -> list[Path]:
+    """Validate that every attachment exists and is a readable file."""
+    resolved: list[Path] = []
+    for raw in paths:
+        path = Path(raw).expanduser()
+        if not path.is_file():
+            raise ValueError(f"attachment not found: {raw}")
+        if not os.access(path, os.R_OK):
+            raise ValueError(f"attachment is not readable: {raw}")
+        resolved.append(path)
+    return resolved
 
 
 def env_flag(name: str) -> bool:
@@ -453,6 +485,8 @@ def build_parser() -> argparse.ArgumentParser:
     formats.add_argument(
         "--plain", "--text", action="store_const", const="plain", dest="format"
     )
+    parser.add_argument("--attach", metavar="PATH", action="append", default=[],
+                        help="attach a file; repeat for several")
     parser.add_argument("--dry-run", action="store_true",
                         help="print the MIME message without sending")
     parser.add_argument("--thread", metavar="NAME",
@@ -522,6 +556,12 @@ def main() -> int:
             f"invalid NOTIFY_FORMAT {format_name!r}; expected auto, markdown, or plain"
         )
 
+    try:
+        attachments = resolve_attachments(args.attach)
+    except ValueError as exc:
+        print(f"notify-email: {exc}", file=sys.stderr)
+        return 2
+
     body = read_body(args.body)
     if not body.strip():
         print(f"notify-email: refusing to send an empty body "
@@ -587,7 +627,7 @@ def main() -> int:
                 subject=args.subject, body=body, sender=sender,
                 recipient=recipient, format_name=format_name, harness=harness,
                 message_id=message_id, in_reply_to=in_reply_to,
-                references=references,
+                references=references, attachments=attachments,
             )
         except (ValueError, TypeError) as exc:
             print(f"notify-email: {exc}", file=sys.stderr)

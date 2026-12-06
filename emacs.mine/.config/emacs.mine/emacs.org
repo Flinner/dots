@@ -11,6 +11,7 @@ After the first run that installs things, run the following
 
 * Performance
 #+begin_src emacs-lisp
+  ;; -*- lexical-binding: t; -*-
   ;;lsp performance improvement
   (setq gc-cons-threshold-original gc-cons-threshold) 
   (setq gc-cons-threshold (* 1024 1024 100))
@@ -195,6 +196,10 @@ Actuall Theme:
     (setq doom-themes-enable-bold t    ; if nil, bold is universally disabled
           doom-themes-enable-italic t) ; if nil, italics is universally disabled
     (load-theme 'doom-gruvbox t)
+    ;; TEMPORARY: remove when doom-themes fixes the Emacs 31 face cycle.
+    ;; https://github.com/doomemacs/themes/issues/883
+    (custom-theme-set-faces 'doom-gruvbox
+                            '(gnus-group-news-low-empty ((t (:inherit gnus-group-mail-1-empty :weight normal)))))
     ;; (load-theme 'doom-one-light t)
     (custom-set-faces
      ;; custom-set-faces was added by Custom.
@@ -236,6 +241,13 @@ Center text in the frame, looks nice ;)
     :hook (Info-mode . olivetti-mode)
     :config
     (setq-default olivetti-body-width 120))
+
+  (use-package topspace
+    :ensure t
+    :config
+    (global-topspace-mode -1)
+    (setq topspace-center-position 0.5))
+
 
 #+end_src
 
@@ -937,7 +949,7 @@ better sorting for ivy, company..
         org-roam-directory "~/Documents/Emacs/roam/"
         ;; org-s-file (car (org-roam-id-find "34f6b040-ea49-421c-ade6-3834a9c86e0f"))
         ;; org-books-file (concat org-roam-directory "book_list.org")
-        org-agenda-files (list org-directory ); org-s-file)
+        org-agenda-files (list org-directory "~/LLMs/PhD/reading_list.org" ); org-s-file)
         rmh-elfeed-org-files (list "~/Documents/Emacs/private.el/elfeed.org")
         elfeed-dashboard-file "~/Documents/Emacs/private.el/elfeed-dashboard.org"
         org-preview-latex-image-directory  "~/.cache/ltx/ltximg"
@@ -1346,52 +1358,84 @@ From: https://yiufung.net/post/anki-org/
 
 *** org SUPER agenda
 #+begin_src emacs-lisp
-      (use-package org-super-agenda
-        :after org-agenda
-        :config
-        (setq org-agenda-span 'day); a week is too much
-        (setq org-super-agenda-groups
-              '((:log t :order 99); logs at bottom
-                (:name "Study"
-                       :order 88
-                       :tag ("S"))
-                (:name "Conferences, Journals, and Papers"
-                       :order 90
-                       :tag ("conf"))
-                (:name "Life"
-                       :order 91
-                       :tag ("L"))
-                (:name "Habits"
-                       :order 92
-                       :habit t)
-                (:name "To Refile"
-                       :tag ("INBOX")
-                       :order 93)
-                (:name "Overdue"
-                       :deadline past
-                       :scheduled past)
-                (:name "Today" ; today is what
-                       :time-grid t    ; Items that appear on the time grid
-                       :scheduled today)
-                (:name "Now" ; today is what
-                       :todo "NOW")
-                (:name "Deadlines"
-                       :deadline t)))
+        (defun my/org-agenda-skip-outside-focus ()
+          "Hide stale schedules and deadlines beyond 45 days in the dashboard.
+  They remain visible in the standard `org-agenda' view and during review."
+          (let* ((scheduled (org-entry-get nil "SCHEDULED"))
+                 (deadline (org-entry-get nil "DEADLINE"))
+                 (scheduled-day
+                  (and scheduled
+                       (time-to-days (org-time-string-to-time scheduled))))
+                 (deadline-day
+                  (and deadline
+                       (time-to-days (org-time-string-to-time deadline))))
+                 (today (time-to-days (current-time))))
+            (when (or (and scheduled-day (< scheduled-day today) (not deadline))
+                      (and deadline-day (> deadline-day (+ today 45))))
+              (or (outline-next-heading) (point-max)))))
 
-        (org-super-agenda-mode 1)
+        (use-package org-super-agenda
+          :after org-agenda
+          :config
+          (setq org-agenda-span 'day); a week is too much
+          (setq org-agenda-custom-commands
+                '(("n" "Life dashboard"
+                   ((agenda ""
+                            ((org-agenda-skip-function
+                              #'my/org-agenda-skip-outside-focus)
+                             (org-agenda-start-with-log-mode nil)
+                             (org-agenda-skip-deadline-if-done t)))
+                    (todo "NOW|NEXT"
+                          ((org-agenda-overriding-header
+                            "Active next actions")))))))
+          (setq org-super-agenda-groups
+                '((:log t :order 99); logs at bottom
+                  (:name "Study"
+                         :order 88
+                         :tag ("S"))
+                  (:name "Reading"
+                         :order 89
+                         :category "read")
+                  (:name "RA"
+                         :order 87
+                         :tag ("RA"))
+                  (:name "Conferences, Journals, and Papers"
+                         :order 90
+                         :tag ("conf"))
+                  (:name "Life"
+                         :order 91
+                         :tag ("L"))
+                  (:name "Habits"
+                         :order 92
+                         :habit t)
+                  (:name "To Refile"
+                         :tag ("INBOX")
+                         :order 93)
+                  (:name "Overdue"
+                         :deadline past
+                         :scheduled past)
+                  (:name "Today" ; today is what
+                         :time-grid t    ; Items that appear on the time grid
+                         :scheduled today)
+                  (:name "Now" ; today is what
+                         :todo "NOW")
+                  (:name "Deadlines"
+                         :deadline t)))
 
-        :hook (org-agenda-mode . origami-mode)
-        (org-agenda-mode . org-super-agenda-mode); need this sadly
-        (org-agenda-mode . olivetti-mode)
-                                              ;(org-agenda-mode . olivetti-mode)
-                                              ;(evil-define-key '(normal visual) 'org-super-agenda-header-map "j" 'org-agenda-next-line)
-        :bind (:map org-super-agenda-header-map
-                    ([tab] . origami-toggle-node)
-                    ;; evil doesn't work on headers, bruh
-                    ("j" . org-agenda-next-line)
-                    ("k" . org-agenda-previous-line)
-                    ("h" . evil-backward-char)
-                    ("l" . evil-forward-char)))
+          (org-super-agenda-mode 1)
+
+          :hook (org-agenda-mode . origami-mode)
+          (org-agenda-mode . org-super-agenda-mode); need this sadly
+          (org-agenda-mode . olivetti-mode)
+                                                ;(org-agenda-mode . olivetti-mode)
+                                                ;(evil-define-key '(normal visual) 'org-super-agenda-header-map "j" 'org-agenda-next-line)
+          :bind (:map org-super-agenda-header-map
+                      ([tab] . origami-toggle-node)
+                      ;; evil doesn't work on headers, bruh
+                      ("j" . org-agenda-next-line)
+                      ("k" . org-agenda-previous-line)
+                      ("h" . evil-backward-char)
+                      ("l" . evil-forward-char)))
 #+end_src
 
 
@@ -1933,7 +1977,7 @@ Magit TODOs!
     :after magit
     :config
     (magit-todos-mode 1)
-
+    (setq magit-diff-refine-hunk (quote all))
     ;; Generate all keyword variants (@, \, upper/lowercase)
     (setq my/magit-todos/doxygen-keywords
           (apply 'append
@@ -3361,7 +3405,7 @@ I wrote that, neat isn't it? :P
 
 #+end_src
 
-* Email (mu4e)
+* COMMENT Email (mu4e)
 ** Package
 #+begin_src emacs-lisp
 

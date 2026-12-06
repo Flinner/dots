@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import errno
 import fcntl
 import html
 import json
@@ -28,6 +29,11 @@ blockquote { margin-left: 0; padding-left: 1rem; border-left: .25rem solid #8888
 table { border-collapse: collapse; width: 100%; }
 th, td { padding: .4rem .6rem; border: 1px solid #8888; text-align: left; }
 hr { border: 0; border-top: 1px solid #8888; }
+#TOC { position: fixed; top: 1rem; right: 1rem; z-index: 1; max-width: min(22rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; padding: .65rem .85rem; border: 1px solid #8888; border-radius: .5rem; background: Canvas; box-shadow: 0 .25rem 1rem #0003; font-size: .9rem; }
+#TOC button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+#TOC h2 { display: none; }
+#TOC ul { padding-left: 1.25rem; }
+#TOC a { text-decoration: none; }
 """
 
 
@@ -91,6 +97,25 @@ setInterval(checkForChanges, 1000);
 </script>"""
 
 
+def toc_script():
+    return """<script>
+const toc = document.querySelector("#TOC");
+if (toc) {
+  const button = document.createElement("button");
+  const body = document.createElement("div");
+  button.textContent = "Contents";
+  button.setAttribute("aria-expanded", "false");
+  body.hidden = true;
+  body.append(...toc.childNodes);
+  button.addEventListener("click", () => {
+    body.hidden = !body.hidden;
+    button.setAttribute("aria-expanded", String(!body.hidden));
+  });
+  toc.append(button, body);
+}
+</script>"""
+
+
 def document_page(root, target):
     relative = target.relative_to(root)
     source_format = "org" if target.suffix.lower() == ".org" else "gfm+tex_math_dollars"
@@ -103,6 +128,8 @@ def document_page(root, target):
             "html5",
             "--standalone",
             "--mathml",
+            "--toc",
+            "--highlight-style=pygments",
             "--metadata",
             f"pagetitle={target.name}",
         ],
@@ -117,7 +144,8 @@ def document_page(root, target):
     content = result.stdout.decode(errors="replace")
     content = content.replace("</head>", f"<style>{CLASSLESS_CSS}</style>\n</head>", 1)
     stamp_url = "/_stamp/" + quote(relative.as_posix())
-    return content.replace("</body>", reload_script(stamp_url) + "\n</body>", 1)
+    scripts = toc_script() + "\n" + reload_script(stamp_url)
+    return content.replace("</body>", scripts + "\n</body>", 1)
 
 
 def directory_page(root, directory):
@@ -241,7 +269,15 @@ def main():
 
     root = target.parent if target.is_file() else target
     start = target.relative_to(root) if target.is_file() else Path()
-    server = ThreadingHTTPServer((args.host, 0), make_handler(root))
+    port = 7777
+    while True:
+        try:
+            server = ThreadingHTTPServer((args.host, port), make_handler(root))
+            break
+        except OSError as error:
+            if error.errno != errno.EADDRINUSE:
+                raise
+            port += 1
     path = view_url(start)
     hosts = ipv4_addresses() if args.host == "0.0.0.0" else ["127.0.0.1"]
     urls = [f"http://{host}:{server.server_port}{path}" for host in hosts]

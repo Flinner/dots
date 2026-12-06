@@ -37,6 +37,7 @@ Plug 'qpkorr/vim-bufkill'
 " Plug 'posva/vim-vue'
 " Plug 'prettier/vim-prettier'
 " Plug 'dense-analysis/ale' "ES-Lint
+ Plug 'accl-kaust/PhiTeX-frontends', { 'rtp': 'apps/editors/nvim' }
 " Plug 'pangloss/vim-javascript'
 " Plug 'heavenshell/vim-jsdoc', { 'for': ['javascript', 'javascript.jsx','typescript'],  'do': 'make install' }
 Plug 'honza/vim-snippets'

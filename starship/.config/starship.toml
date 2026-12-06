@@ -65,3 +65,10 @@ shell = [
 ]
 style = 'bright-blue bold'
 format = '[\(ranger: $output\)]($style) '
+
+[custom.bwrap]
+command = 'printf sandbox'
+when = 'test -n "$BWRAP"'
+symbol = ' '
+style = 'bold yellow'
+format = 'in [$symbol$output]($style) '

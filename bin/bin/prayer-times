@@ -68,7 +68,20 @@ check() {
     echo "-- latitude: ${lat}, longitude: ${long}"
     echo "-- fetching current month prayer calendar (${date[month]}-${date[year]})"
     # Documentation: https://aladhan.com/prayer-times-api#GetCalendar
-    curl -Lso "${prayers_json}" "https://api.aladhan.com/v1/calendar/${date[year]}/${date[month]}?latitude=${lat}&longitude=${long}&method=${method}"
+    # aladhan.api.islamic.network is the official mirror, used when the primary fails
+    local query="v1/calendar/${date[year]}/${date[month]}?latitude=${lat}&longitude=${long}&method=${method}"
+    local host
+    for host in api.aladhan.com aladhan.api.islamic.network; do
+      if curl -fLs -o "${prayers_json}.tmp" "https://${host}/${query}" &&
+        jq -e '.code == 200' "${prayers_json}.tmp" >/dev/null; then
+        mv "${prayers_json}.tmp" "${prayers_json}"
+        return 0
+      fi
+      echo "-- ${host} failed, trying next" >&2
+    done
+    rm -f "${prayers_json}.tmp"
+    echo "-- could not fetch prayer calendar" >&2
+    return 1
   fi
 }
 
@@ -188,8 +201,8 @@ yad-en() {
     --text \
     "<span font-size='large'><b>📅 $(hijri weekday),$(hijri day)-$(hijri month)-$(hijri year)</b></span>" \
     --list \
-    --width=300 \
-    --height=250 \
+    --width=250 \
+    --height=270 \
     --title="Prayers" \
     --column="Prayer" \
     --column="Time" \

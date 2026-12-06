@@ -61,7 +61,7 @@
         "format": "{} days left!",
         "return-type": "json",
         "interval": 3600, // Update once an hour
-        "exec": "echo '{\"text\": \"'$((($(date -d '2026-04-16' +%s) - $(date +%s)) / 86400))'\"}'"
+        "exec": "echo '{\"text\": \"'$((($(date -d '2026-11-01' +%s) - $(date +%s)) / 86400))'\"}'"
     },
     "custom/music": {
         "format": "  {}",

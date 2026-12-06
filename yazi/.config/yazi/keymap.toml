@@ -26,6 +26,9 @@ prepend_keymap = [
   { on = ["u","v"], run = "toggle_all --state=off", desc = "Unmark all" },
 
   # movement / preview
+  { on = "l",       run = "plugin smart-enter", desc = "Enter dir / open file" },
+  { on = "<Right>", run = "plugin smart-enter", desc = "Enter dir / open file" },
+  { on = "<Enter>", run = "plugin smart-enter", desc = "Enter dir / open file" },
   { on = "J",     run = "arrow 50%",  desc = "Half page down" },
   { on = "K",     run = "arrow -50%", desc = "Half page up" },
   { on = "<A-j>", run = "seek 5",     desc = "Scroll preview down" },
@@ -40,7 +43,7 @@ prepend_keymap = [
   { on = "@", run = "shell --block --interactive",    desc = "Run command (block)" },
   { on = ["c","d"], run = "cd --interactive",         desc = "cd" },
   { on = "f", run = "filter --smart",                 desc = "Filter" },
-  { on = "r", run = "open --interactive",             desc = "Open with" },
+  { on = "r", run = "plugin rifle", desc = "Open with (rifle menu)" },
   { on = "w", run = "tasks:show",                     desc = "Tasks" },
 
   # tabs
@@ -72,10 +75,18 @@ prepend_keymap = [
   { on = ["o","B"], run = "sort alphabetical --reverse=yes" },
   { on = ["o","s"], run = "sort size --reverse=no" },
   { on = ["o","S"], run = "sort size --reverse=yes" },
-  { on = ["o","m"], run = "sort mtime --reverse=no" },
-  { on = ["o","M"], run = "sort mtime --reverse=yes" },
+  { on = ["o","m"], run = ["sort mtime --reverse=yes", "linemode mtime"] },
+  { on = ["o","M"], run = ["sort mtime --reverse=no", "linemode mtime"] },
   { on = ["o","e"], run = "sort extension --reverse=no" },
   { on = ["o","E"], run = "sort extension --reverse=yes" },
+  { on = ["o","t"], run = "sort extension --reverse=no" },
+  { on = ["o","T"], run = "sort extension --reverse=yes" },
+  # yazi has no ctime/atime; birth time is the closest "date" sort
+  { on = ["o","c"], run = ["sort btime --reverse=yes", "linemode btime"] },
+  { on = ["o","C"], run = ["sort btime --reverse=no", "linemode btime"] },
+  { on = ["o","a"], run = ["sort mtime --reverse=yes", "linemode mtime"] },
+  { on = ["o","A"], run = ["sort mtime --reverse=no", "linemode mtime"] },
+  { on = ["o","z"], run = "sort random" },
 
   # linemode (ranger M*)
   { on = ["M","f"], run = "linemode none" },

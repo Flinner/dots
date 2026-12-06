@@ -27,6 +27,8 @@ export JUPYTERLAB_DIR=$HOME/.local/share/jupyter/lab
 
 # python path for jupyter garbage
 export PYTHONPATH="$HOME/.local/bin"
+# __pycache__ to /tmp
+export PYTHONPYCACHEPREFIX=/tmp
 
 # andriod studio, not that I use it
 # also needed by shitlab! (matlab)

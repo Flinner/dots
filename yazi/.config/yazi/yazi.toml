@@ -10,7 +10,7 @@ scrolloff      = 8
 # Reuse ranger's rifle.conf for opening files.
 [opener]
 rifle = [
-  { run = 'rifle %s', block = true, desc = "rifle" },
+  { run = '"$HOME/.config/yazi/rifle-open" %s', block = true, desc = "rifle" },
 ]
 
 [open]
