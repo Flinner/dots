@@ -135,6 +135,9 @@ width = 35
 
 [appearance]
 dockbar_position = "top"   # dock at the top so the clock sits top-centre
+show_clock = true
+show_cpu = true
+show_ram = true
 preferred_shell = "/usr/bin/zsh"   # new panes run zsh (login shell is still bash)
 zoom_size = 100        # needed: below 100 tuios uses its layout zoom, which ignores zoom_max_width
 zoom_max_width = 180   # alt+m zooms a pane to at most 180 columns, centred (0 = full width)
@@ -145,8 +148,12 @@ scroll_column_width = 57
 
 [dock]
 left   = ["mode", "workspaces", "trail", "tape", "windows"]
-center = ["clock"]
+center = ["clock", "custom/prayer"]
 right  = ["notifications", "copy-help", "cpu", "ram", "session-controls"]
+
+[dock.custom.prayer]
+command = "$HOME/bin/prayer-times waybar | jq -r '\"󱠧 \" + .text'"   # same script as waybar's custom/prayers
+refresh = "60s"
 
 [spotlight]
 enabled = false
