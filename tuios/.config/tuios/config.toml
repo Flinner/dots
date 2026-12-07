@@ -134,6 +134,7 @@ per_session = false
 width = 35
 
 [appearance]
+dockbar_position = "top"   # dock at the top so the clock sits top-centre
 preferred_shell = "/usr/bin/zsh"   # new panes run zsh (login shell is still bash)
 zoom_size = 100        # needed: below 100 tuios uses its layout zoom, which ignores zoom_max_width
 zoom_max_width = 180   # alt+m zooms a pane to at most 180 columns, centred (0 = full width)
@@ -141,6 +142,11 @@ frame_panels = false
 pane_overlays = false
 shared_borders = false
 scroll_column_width = 57
+
+[dock]
+left   = ["mode", "workspaces", "trail", "tape", "windows"]
+center = ["clock"]
+right  = ["notifications", "copy-help", "cpu", "ram", "session-controls"]
 
 [spotlight]
 enabled = false

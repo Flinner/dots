@@ -3,6 +3,9 @@
 # ----- Parameters ------ #
 # Coordinates: https://www.mapcoordinates.net/en
 # Set lat and long explicitly, or leave commented to get them automatically from ipinfo.io
+# Private location, kept out of this repo: a file with lat=... and long=... lines
+loc_file="${XDG_STATE_HOME:-$HOME/.local/state}/prayer-location"
+[[ -z "${lat:-}${long:-}" && -r "${loc_file}" ]] && source "${loc_file}"
 lat="${lat:-}"
 long="${long:-}"
 # Calculation Method: https://api.aladhan.com/v1/methods
